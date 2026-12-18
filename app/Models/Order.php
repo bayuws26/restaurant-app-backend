@@ -12,6 +12,7 @@ class Order extends Model
         'user_id',
         'customer_name',
         'status',
+        'is_cooked',
         'total_amount',
         'notes',
         'cancel_reason',
@@ -22,6 +23,7 @@ class Order extends Model
     {
         return [
             'total_amount' => 'decimal:2',
+            'is_cooked' => 'boolean',
         ];
     }
 

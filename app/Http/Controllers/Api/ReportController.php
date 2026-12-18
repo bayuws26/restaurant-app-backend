@@ -40,7 +40,7 @@ class ReportController extends Controller
         $totalCancelledTransactions = $cancelledOrdersQuery->count();
 
         // Pesanan yang sedang berjalan saat ini (real-time)
-        $activeOrdersCount = Order::whereIn('status', ['ordered', 'prepared'])->count();
+        $activeOrdersCount = Order::whereIn('status', ['ordered', 'prepared', 'already_paid'])->count();
 
         // 2. Rekap Metode Pembayaran (Cash vs Transfer) & Total Refund
         $paymentQuery = Payment::whereHas('order', function ($q) use ($startDate, $endDate) {

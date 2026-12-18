@@ -1,10 +1,11 @@
 <?php
 
+use Illuminate\Http\Request;
 use App\Http\Middleware\CheckRole;
 use Illuminate\Foundation\Application;
+use App\Http\Middleware\CheckTokenIdleTimeout;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'role' => CheckRole::class,
+            'idle.timeout' => CheckTokenIdleTimeout::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

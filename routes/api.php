@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\RestaurantTableController;
+use App\Http\Controllers\Api\RestaurantSettingController;
 
 // Endpoint Cek Kesehatan Server
 Route::get('/health-check', function () {
@@ -19,11 +20,14 @@ Route::get('/health-check', function () {
     ]);
 });
 
-// Endpoint Publik Autentikasi
+// Endpoint Publik Profil Restoran (untuk Login, Navbar, dan Favicon)
+Route::get('/settings', [RestaurantSettingController::class, 'show']);
+
+// Endpoint Publik Autentikasi (Maksimal 5 percobaan per menit)
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
 // Endpoint Terproteksi Sanctum
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'idle.timeout'])->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
@@ -80,5 +84,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/users', [UserController::class, 'index']);
         Route::post('/users', [UserController::class, 'store']);
         Route::put('/users/{user}', [UserController::class, 'update']);
+
+        // CMS Profil & Logo Restoran (Pakai POST agar upload file multipart/form-data berjalan)
+        Route::post('/settings', [RestaurantSettingController::class, 'update']);
     });
 });
