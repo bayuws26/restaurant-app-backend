@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\WaitressController;
 use App\Http\Controllers\Api\RestaurantTableController;
 use App\Http\Controllers\Api\RestaurantSettingController;
 
@@ -41,6 +42,7 @@ Route::middleware(['auth:sanctum', 'idle.timeout'])->group(function () {
 
     // --- PEMESANAN MAKANAN (Waitress & Manager) ---
     Route::middleware('role:waitress,manager')->group(function () {
+        Route::get('/waitress/init', [WaitressController::class, 'init']);
         Route::post('/orders', [OrderController::class, 'store']);
         Route::patch('/orders/{order}/transfer-table', [OrderController::class, 'transferTable']);
         Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel']);

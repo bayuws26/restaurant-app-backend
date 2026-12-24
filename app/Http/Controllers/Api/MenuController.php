@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
 use App\Models\Menu;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Database\QueryException;
 
 class MenuController extends Controller
 {
@@ -14,6 +15,20 @@ class MenuController extends Controller
      */
     public function index(Request $request)
     {
+        if ($request->boolean('all') && $request->is_available == 1) {
+            $menus = Cache::remember('menus_available_all', 3600, function () {
+                return Menu::with('category:id,name')
+                    ->where('is_available', true)
+                    ->orderBy('name')
+                    ->get();
+            });
+        
+            return response()->json([
+                'status' => 'success',
+                'data' => $menus,
+            ]);
+        }
+        
         $query = Menu::with('category:id,name');
 
         // Filter berdasarkan pencarian nama menu
@@ -64,6 +79,8 @@ class MenuController extends Controller
 
         $menu = Menu::create($validated);
 
+        Cache::forget('menus_available_all');
+        
         return response()->json([
             'status' => 'success',
             'message' => 'Menu berhasil ditambahkan.',
@@ -97,6 +114,8 @@ class MenuController extends Controller
 
         $menu->update($validated);
 
+        Cache::forget('menus_available_all');
+        
         return response()->json([
             'status' => 'success',
             'message' => 'Menu berhasil diperbarui.',
@@ -113,6 +132,8 @@ class MenuController extends Controller
             'is_available' => !$menu->is_available
         ]);
 
+        Cache::forget('menus_available_all');
+        
         return response()->json([
             'status' => 'success',
             'message' => 'Status ketersediaan menu berhasil diubah.',
@@ -128,6 +149,8 @@ class MenuController extends Controller
         try {
             $menu->delete();
 
+            Cache::forget('menus_available_all');
+            
             return response()->json([
                 'status' => 'success',
                 'message' => 'Menu berhasil dihapus.'

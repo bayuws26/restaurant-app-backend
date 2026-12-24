@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
 use App\Models\Category;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Database\QueryException;
 
 class CategoryController extends Controller
 {
@@ -14,7 +15,9 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = Category::withCount('menus')->orderBy('name')->get();
+        $categories = Cache::remember('categories_all', 3600, function () {
+            return Category::withCount('menus')->orderBy('name')->get();
+        });
 
         return response()->json([
             'status' => 'success',
@@ -33,6 +36,9 @@ class CategoryController extends Controller
         ]);
 
         $category = Category::create($validated);
+
+        Cache::forget('categories_all');
+        Cache::forget('menus_available_all'); // Nama kategori ikut menempel di relasi menu
 
         return response()->json([
             'status' => 'success',
@@ -53,6 +59,9 @@ class CategoryController extends Controller
 
         $category->update($validated);
 
+        Cache::forget('categories_all');
+        Cache::forget('menus_available_all'); // Nama kategori ikut menempel di relasi menu
+        
         return response()->json([
             'status' => 'success',
             'message' => 'Kategori berhasil diperbarui.',
@@ -68,6 +77,9 @@ class CategoryController extends Controller
         try {
             $category->delete();
 
+            Cache::forget('categories_all');
+            Cache::forget('menus_available_all'); // Nama kategori ikut menempel di relasi menu
+            
             return response()->json([
                 'status' => 'success',
                 'message' => 'Kategori berhasil dihapus.'

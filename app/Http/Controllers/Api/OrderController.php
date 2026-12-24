@@ -65,10 +65,17 @@ class OrderController extends Controller
 
         $orders = $query->latest()->paginate($request->integer('per_page', 15));
 
-        return response()->json([
+        $response = [
             'status' => 'success',
             'data' => $orders,
-        ]);
+        ];
+
+        if ($request->boolean('with_counts')) {
+            $response['prepared_count'] = Order::where('status', 'prepared')->count();
+            $response['early_pay_count'] = Order::whereIn('status', ['ordered', 'already_paid'])->count();
+        }
+
+        return response()->json($response);
     }
 
     public function show(Order $order)

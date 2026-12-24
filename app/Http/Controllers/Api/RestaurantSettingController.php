@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
-use App\Models\RestaurantSetting;
 use Illuminate\Http\Request;
+use App\Models\RestaurantSetting;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class RestaurantSettingController extends Controller
@@ -14,16 +15,29 @@ class RestaurantSettingController extends Controller
      */
     public function show()
     {
-        $setting = RestaurantSetting::firstOrCreate(
-            ['id' => 1],
-            [
-                'restaurant_name' => 'Restoran Nusantara',
-                'tagline' => 'Cita Rasa Asli Indonesia',
-                'address' => 'Jl. Merdeka No. 123, Jakarta',
-                'phone' => '021-5551234',
-                'receipt_footer' => 'Terima kasih atas kunjungan Anda! Selamat menikmati.',
-            ]
-        );
+        $setting = Cache::remember('restaurant_setting', 3600, function () {
+            return RestaurantSetting::firstOrCreate(
+                ['id' => 1],
+                [
+                    'restaurant_name' => 'Restoran Nusantara',
+                    'tagline' => 'Cita Rasa Asli Indonesia',
+                    'address' => 'Jl. Merdeka No. 123, Jakarta',
+                    'phone' => '021-5551234',
+                    'receipt_footer' => 'Terima kasih atas kunjungan Anda!',
+                ]
+            );
+        });
+        
+        // $setting = RestaurantSetting::firstOrCreate(
+        //     ['id' => 1],
+        //     [
+        //         'restaurant_name' => 'Restoran Nusantara',
+        //         'tagline' => 'Cita Rasa Asli Indonesia',
+        //         'address' => 'Jl. Merdeka No. 123, Jakarta',
+        //         'phone' => '021-5551234',
+        //         'receipt_footer' => 'Terima kasih atas kunjungan Anda! Selamat menikmati.',
+        //     ]
+        // );
 
         return response()->json([
             'status' => 'success',
@@ -65,6 +79,8 @@ class RestaurantSettingController extends Controller
         $setting->receipt_footer = $validated['receipt_footer'] ?? null;
         $setting->save();
 
+        Cache::forget('restaurant_setting');
+        
         return response()->json([
             'status' => 'success',
             'message' => 'Pengaturan profil restoran berhasil diperbarui.',
